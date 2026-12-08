@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+</head>
+<body style="margin:0">
+<!-- Clickable preview of the rebuilt Foreman (orange and charcoal). Sample data only; nothing here reads or writes the database. -->
+<title>Foreman preview</title>
+<meta name="claude:search" content="Interactive product preview of Foreman, a construction operating system for NYC contractors. Shows the screens a contractor uses to track buildings, equipment, jobs, filings and compliance deadlines. Orange-accented web app mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a job-site posting board. One column of "what needs you next", stage strips that read like a permit board, plates for places and licenses. */
+:root{
+  --bg:#F2F1EE; --surface:#FFFFFF; --sunk:#E7E5E0; --ink:#1C1D1F; --muted:#62646A; --line:#D8D6D0;
+  --accent:#24262B; --on-accent:#FFFFFF; --hi:#FF6A13; --on-hi:#1B0E00;
+  --late:#B3361E; --soon:#8A5E00; --ok:#1C7448; --late-bg:#FBE9E4; --soon-bg:#FBF1D6; --ok-bg:#E1F2E8;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121315; --surface:#1C1E22; --sunk:#17181B; --ink:#EDEDEA; --muted:#A0A3A8; --line:#30333A;
+  --accent:#E4E2DC; --on-accent:#17181B; --hi:#FF7A2A; --on-hi:#1B0E00;
+  --late:#FF8E76; --soon:#F0C35A; --ok:#6FD39B; --late-bg:#3A1A14; --soon-bg:#33290F; --ok-bg:#12301F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121315; --surface:#1C1E22; --sunk:#17181B; --ink:#EDEDEA; --muted:#A0A3A8; --line:#30333A;
+  --accent:#E4E2DC; --on-accent:#17181B; --hi:#FF7A2A; --on-hi:#1B0E00;
+  --late:#FF8E76; --soon:#F0C35A; --ok:#6FD39B; --late-bg:#3A1A14; --soon-bg:#33290F; --ok-bg:#12301F; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,5vw,44px);font-weight:750}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:650}
+p{margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-block:20px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)} .small{font-size:13px}
+.stack{display:flex;flex-direction:column;gap:14px} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:10px 18px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.hi{background:var(--hi);border-color:var(--hi);color:var(--on-hi)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.pad{padding:16px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
+.chip.late{background:var(--late-bg);color:var(--late);border-color:transparent}
+.chip.soon{background:var(--soon-bg);color:var(--soon);border-color:transparent}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.chip.mark{background:var(--hi);color:var(--on-hi);border-color:transparent}
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-stretch:120%;font-size:19px;background:none;border:0;padding:0}
+.logo i{width:14px;height:14px;background:var(--hi);border:2px solid var(--ink);display:block;transform:rotate(45deg)}
+.seg{display:flex;background:var(--sunk);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+/* nav */
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:6px}
+.tabs button{border:0;background:none;padding:10px 12px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-current="page"]{color:var(--ink);border-color:var(--accent)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;width:62px;height:62px;border-radius:50%;background:var(--hi);border:2px solid var(--ink);display:grid;place-items:center}
+.fab svg{stroke:var(--on-hi)}
+/* setup */
+.setup{max-width:720px;margin:0 auto}
+.progress{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.progress span{height:6px;border-radius:3px;background:var(--line)} .progress span.on{background:var(--accent)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.opt{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:13px 14px;min-width:0}
+.opt b{display:block;font-weight:600} .opt span{display:block;font-size:13px;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.opt.big{padding:20px 18px} .opt.big b{font-family:var(--display);font-size:19px;font-stretch:112%}
+.group-h{font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
+.search{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:11px 16px}
+.field{display:flex;flex-direction:column;gap:4px} .field input,.field select,.field textarea{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;width:100%}
+.footbar{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.list>li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:13px 16px;border-top:1px solid var(--line)}
+.list>li:first-child{border-top:0}
+.list .t{font-weight:600} .list .grow{min-width:0;flex:1}
+.rowbtn{all:unset;display:block;cursor:pointer;min-width:0;flex:1}
+/* stage board */
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.board button{border:0;padding:8px 2px 7px;font-size:11px;font-weight:600;background:var(--sunk);color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board button:first-child{border-radius:8px 0 0 8px} .board button:last-child{border-radius:0 8px 8px 0}
+.board button.done{background:var(--accent);color:var(--on-accent)}
+.board button.now{background:var(--hi);color:var(--on-hi)}
+.board button[aria-pressed="true"]{box-shadow:inset 0 -3px 0 var(--ink)}
+@media (max-width:640px){.board{grid-template-columns:repeat(3,1fr)}.board button{border-radius:6px!important}}
+.step{display:flex;gap:12px;padding:13px 16px;border-top:1px solid var(--line);align-items:flex-start}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.tick.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.plate{display:inline-flex;flex-direction:column;border:2px solid var(--ink);border-radius:4px;padding:8px 12px;background:var(--surface)}
+.plate b{font-family:var(--display);font-stretch:112%;font-size:18px} .plate span{font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.count{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:34px;line-height:1}
+.note{background:var(--soon-bg);color:var(--soon);border-radius:8px;padding:8px 12px;font-size:13px}
+.sample{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:2px 10px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:grid;place-items:end center}
+.sheet>div{background:var(--surface);width:min(560px,100%);border-radius:16px 16px 0 0;padding:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));max-height:85%;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px} th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line)} th{color:var(--muted);font-weight:500;border-top:0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){.opt,.btn{transition:border-color .12s,background .12s}}
+</style>
+
+<div id="app"></div>
+
+<script>
+/* ============ CATALOG ============ */
+const STAGES=['Request','Estimate','Agreement','Permits and filings','Work','Inspection','Closeout','Invoice','Renewal'];
+const WHO=[
+ {k:'doer',t:'We do the work',d:'Contractors, trades, engineers, architects, inspectors, expediters.'},
+ {k:'owner',t:'We own or manage buildings',d:'Owners, managers, boards, institutions, facility teams.'},
+ {k:'client',t:'I need work done',d:'Homeowners, tenants and businesses hiring someone.'}];
+const FIRMS={
+ doer:['General contractor','Construction manager','Trade contractor','Design-build firm','Home improvement contractor','Maintenance and service company','Engineering firm','Architecture firm','Interior design firm','Inspection and testing agency','Special inspection agency','Permit expediter or filing representative','Environmental and abatement firm','Surveying firm','Demolition contractor','Civil and infrastructure contractor','Site safety firm','Facility services company'],
+ owner:['Building owner','Property manager','Developer','Co-op or condo board','School or university','Hospital or care facility','House of worship','Hotel operator','Retail or restaurant operator','Industrial or warehouse operator','Public agency or authority','In-house facility team'],
+ client:['Homeowner','Residential tenant','Commercial tenant','Small business owner','Buyer preparing to purchase']};
+/* trade: [key, name, group, sub-trades, credential, work steps, inspection step, renewals(general practice), cited key] */
+const T=[
+ ['plumbing','Plumbing','Mechanical and piping',['Water and drainage','Fixtures','Backflow testing','Gas piping'],'Plumber license',['Rough-in piping','Pressure test','Set fixtures and trim'],'Plumbing inspection by the local authority',['Drain cleaning and valve exercise'],null],
+ ['backflow','Backflow testing','Mechanical and piping',[],'Backflow tester certification',['Test each assembly','Record readings on the worksheet'],'Result reviewed by the license holder',['Annual backflow test'],'nyc_backflow'],
+ ['gas','Gas piping','Mechanical and piping',[],'Plumber or gas fitter license',['Inspect exposed gas piping','Leak survey'],'Report reviewed and signed by the license holder',['Periodic gas piping inspection'],'nyc_gas'],
+ ['sprinkler','Fire sprinkler and standpipe','Fire and life safety',['Sprinkler','Standpipe','Fire pump'],'Fire suppression contractor license',['Install or service piping and heads','Flow and pressure test'],'Acceptance or periodic test witnessed as required',['Sprinkler inspection and test','Fire pump test'],null],
+ ['firealarm','Fire alarm','Fire and life safety',['Detection','Central station','Emergency lighting'],'Fire alarm installer license',['Install devices and panel','Program and pre-test'],'Acceptance test with the fire authority',['Fire alarm inspection and test'],null],
+ ['extinguish','Extinguishers and kitchen suppression','Fire and life safety',['Portable extinguishers','Hood suppression'],'Fire equipment technician certification',['Service or replace units','Tag each unit'],'Tags and records checked',['Extinguisher service','Hood suppression service'],null],
+ ['electrical','Electrical','Electrical',['Power','Lighting','Generators','EV charging'],'Electrician license',['Rough wiring','Panel and device trim','Energize and test'],'Electrical inspection by the local authority',['Panel and thermal check','Generator test'],null],
+ ['lowvolt','Low voltage and security','Electrical',['Data cabling','Access control','Cameras','Intercom'],'Low-voltage or security installer license',['Pull cable and mount devices','Program and test'],'Walk-test every device',['System check and firmware update'],null],
+ ['solar','Solar and energy storage','Electrical',['Rooftop solar','Battery storage'],'Electrician license and installer certification',['Mount racking','Wire and commission'],'Utility and authority inspection',['Array cleaning and output check'],null],
+ ['hvac','Heating, cooling and ventilation','Mechanical and piping',['Air conditioning','Ventilation','Refrigeration','Controls'],'HVAC technician certification (refrigerant handling)',['Install or service equipment','Start-up and balance'],'Mechanical inspection where required',['Seasonal service','Filter change'],null],
+ ['boilers','Boilers and heating plants','Mechanical and piping',['Low-pressure boilers','High-pressure boilers','Burners'],'Boiler installer or inspector license',['Service burner and controls','Combustion test'],'Boiler inspection by a qualified inspector',['Annual boiler inspection'],'nyc_boiler'],
+ ['elevators','Elevators and escalators','Conveying',['Passenger','Freight','Escalators','Lifts'],'Elevator mechanic or inspector license',['Maintenance visit','Safety tests'],'Inspection witnessed by an independent agency where required',['Periodic elevator inspection','Category safety tests'],'nyc_elev'],
+ ['watertanks','Water tanks and cooling towers','Mechanical and piping',['Rooftop tanks','Cooling towers'],'Water tank or water treatment certification',['Clean and disinfect','Sample and test water'],'Results reviewed and posted as required',['Tank cleaning and inspection','Cooling tower treatment and sampling'],null],
+ ['kitchen','Kitchen exhaust','Mechanical and piping',['Hoods','Ducts','Grease traps'],'Exhaust cleaning certification',['Clean hood, duct and fan','Photograph before and after'],'Service sticker and report',['Hood and duct cleaning','Grease trap service'],null],
+ ['roofing','Roofing','Building envelope',['Flat roofs','Shingles','Metal','Skylights'],'Roofing contractor license',['Tear-off or prep','Install membrane or shingles','Flash and seal'],'Roof inspection and water test',['Roof and drain check'],null],
+ ['waterproof','Waterproofing','Building envelope',['Foundations','Terraces','Sealants'],'Contractor license',['Surface prep','Apply membrane or sealant'],'Flood or spray test',['Sealant and joint check'],null],
+ ['facade','Masonry and facade','Building envelope',['Brick','Stone','Stucco','Repointing'],'Mason or contractor license',['Erect access','Repair and repoint'],'Design professional reviews the repair',['Facade condition check'],null],
+ ['windows','Windows, glass and doors','Building envelope',['Windows','Storefronts','Doors and hardware'],'Glazier or contractor license',['Measure and order','Install and seal'],'Operation and water check',['Hardware and seal check'],null],
+ ['concrete','Concrete','Structure',['Foundations','Slabs','Repair'],'Contractor license',['Formwork and rebar','Pour and cure'],'Special inspection of rebar and concrete where required',[],null],
+ ['steel','Structural steel and ironwork','Structure',['Structural steel','Miscellaneous metals','Welding'],'Welder certification',['Fabricate','Erect and bolt or weld'],'Special inspection of welds and bolts where required',[],null],
+ ['carpentry','Carpentry and framing','Interiors',['Framing','Millwork','Cabinets'],'Contractor license',['Frame','Install finish carpentry'],'Framing inspection where required',[],null],
+ ['drywall','Drywall and ceilings','Interiors',['Partitions','Ceilings','Insulation'],'Contractor license',['Hang and tape','Sand and prime'],'Walkthrough',[],null],
+ ['flooring','Flooring and tile','Interiors',['Tile','Wood','Carpet','Resilient'],'Contractor license',['Prep subfloor','Install and finish'],'Walkthrough',['Refinish or deep clean'],null],
+ ['painting','Painting and finishes','Interiors',['Interior','Exterior','Coatings'],'Contractor license (lead-safe certification for older buildings)',['Prep and protect','Prime and paint'],'Walkthrough',['Repaint cycle'],null],
+ ['demo','Demolition','Site and structure',['Interior','Full building'],'Demolition contractor license',['Disconnect utilities','Protect and demolish','Remove debris'],'Site safety check',[],null],
+ ['excavation','Excavation and foundations','Site and structure',['Excavation','Underpinning','Piles'],'Contractor license',['Mark out utilities','Excavate and shore'],'Special inspection of soil and support where required',[],null],
+ ['scaffold','Scaffolding and sidewalk sheds','Site and structure',['Scaffolds','Sheds','Hoists'],'Scaffold installer training card',['Erect to drawings','Tag and log daily checks'],'Inspection before use',['Scaffold and shed check'],null],
+ ['rigging','Rigging and cranes','Site and structure',['Cranes','Hoisting'],'Rigger or crane operator license',['Lift plan','Rig and hoist'],'Pre-lift inspection',[],null],
+ ['paving','Paving and sitework','Site and structure',['Asphalt','Concrete sidewalks','Curbs'],'Contractor license',['Grade and base','Pave and stripe'],'Authority inspection of street work',['Crack seal and restripe'],null],
+ ['sewer','Sewer, water mains and septic','Site and structure',['Sewer connections','Water mains','Septic'],'Plumber or utility contractor license',['Excavate and lay pipe','Test and backfill'],'Authority inspection before backfill',['Line inspection and cleaning'],null],
+ ['landscape','Landscaping and trees','Grounds and services',['Planting','Irrigation','Tree care','Snow removal'],'Arborist or pesticide applicator certification where needed',['Site visit','Do the work'],'Walkthrough',['Seasonal grounds service'],null],
+ ['pest','Pest control','Grounds and services',['Insects','Rodents','Wildlife'],'Pesticide applicator certification',['Inspect and identify','Treat and seal entry points'],'Follow-up check',['Routine pest service'],null],
+ ['cleaning','Cleaning and janitorial','Grounds and services',['Janitorial','Post-construction','Window cleaning'],'Business license',['Scope walk','Clean to checklist'],'Supervisor check',['Scheduled cleaning'],null],
+ ['abatement','Asbestos, lead and mold','Environmental',['Asbestos','Lead','Mold'],'Abatement contractor and worker certifications',['Survey and sample','Contain and remove','Dispose with manifests'],'Clearance testing by an independent party',[],null],
+ ['energy','Energy audits and efficiency','Environmental',['Audits','Benchmarking','Retro-commissioning'],'Energy auditor certification',['Collect utility data','Survey equipment','Write findings'],'Report reviewed by a qualified professional',['Annual energy benchmarking'],null],
+ ['signage','Signs and awnings','Building envelope',['Signs','Awnings'],'Sign hanger license',['Fabricate','Install and connect'],'Authority inspection where required',[],null],
+ ['bridges','Bridges and structures','Infrastructure',['Bridges','Retaining walls','Parking structures'],'Professional engineer in charge',['Mobilize and protect traffic','Repair or build'],'Engineer inspection',['Structure condition inspection'],null],
+ ['roads','Roads and traffic','Infrastructure',['Roadways','Signals','Markings'],'Contractor license',['Traffic control','Mill, pave or install'],'Authority inspection',['Pavement and marking check'],null],
+ ['marine','Marine and waterfront','Infrastructure',['Piers','Bulkheads','Dredging'],'Contractor license',['Mobilize','Build or repair'],'Engineer inspection',['Waterfront structure inspection'],null],
+ ['arch','Architecture','Design and filing',['Design','Drawings','Construction administration'],'Registered architect',['Program and concept','Drawings and coordination'],'Site visits during construction',[],null],
+ ['struct','Structural engineering','Design and filing',['Design','Assessments'],'Professional engineer',['Analysis and design','Drawings and calculations'],'Site visits during construction',[],null],
+ ['mep','Mechanical, electrical and plumbing engineering','Design and filing',['Design','Commissioning'],'Professional engineer',['Load calculations','Drawings and specifications'],'Commissioning',[],null],
+ ['civil','Civil engineering','Design and filing',['Site design','Drainage','Utilities'],'Professional engineer',['Survey and design','Drawings'],'Site visits during construction',[],null],
+ ['survey','Surveying','Design and filing',['Boundary','Construction stakeout'],'Licensed land surveyor',['Field work','Draw the survey'],'Surveyor seals the drawing',[],null],
+ ['specinsp','Special inspections','Design and filing',['Structural','Fire-stopping','Mechanical'],'Special inspector qualification',['Review approved drawings','Inspect the work in place'],'Report signed by the inspector',[],null],
+ ['expedite','Permit expediting','Design and filing',['Filings','Sign-offs','Violations'],'Filing representative registration',['Collect documents','Prepare the filing package'],'Filing recorded',[],null],
+ ['safety','Site safety','Design and filing',['Safety plans','Site safety managers'],'Site safety manager certification',['Write the safety plan','Daily site log'],'Safety audit',[],null]
+].map(a=>({k:a[0],name:a[1],group:a[2],subs:a[3],cred:a[4],work:a[5],inspect:a[6],renew:a[7],cited:a[8]}));
+const WORK=[['new','New construction'],['alter','Alterations and renovations'],['repair','Repairs'],['maint','Maintenance and service'],['inspect','Inspections and testing'],['design','Design and engineering'],['filing','Permits and filings']];
+const STRUCT=['Houses','Apartment buildings','Offices','Retail and restaurants','Hotels','Schools and hospitals','Warehouses and industrial','High-rises','Parking structures','Bridges','Roads and sidewalks','Land and sites'];
+const CITED={
+ nyc_backflow:{name:'Annual backflow test',place:'New York City',facts:['Every device is tested every 12 months, and after any repair.','The test report (form GEN215B) goes to the city water agency (DEP).','A tester certification lasts three years; a lapsed tester may not test.'],source:'NYC DEP cross-connection control and form GEN215B',checked:'Sep 24, 2026'},
+ nyc_gas:{name:'Periodic gas piping inspection',place:'New York City',facts:['Once every four years, by community district. Districts 4, 6, 8, 9 and 16 inspect in 2026.','The inspector gives the owner a report within 30 days.','The signed certification goes to the Department of Buildings within 60 days.'],source:'NYC Department of Buildings, gas piping inspections',checked:'Oct 27, 2026'},
+ nyc_boiler:{name:'Annual boiler inspection',place:'New York City',facts:['The cycle runs January 1 to December 31 each year.','The report is filed within 14 days of the inspection.','Defects are corrected within 90 days.'],source:'NYC Department of Buildings, boiler compliance',checked:'Oct 27, 2026'},
+ nyc_elev:{name:'Elevator inspections and tests',place:'New York City',facts:['A periodic inspection every year, filed within 14 days.','A category 1 test every year and a category 5 test every five years, filed within 21 days.','Defects are corrected within 90 days.'],source:'NYC Department of Buildings, elevator compliance',checked:'Oct 27, 2026'}};
+const DOCS={
+ new:['Construction agreement','Subcontract','Change order','Certificate of insurance','Lien waiver','Closeout package'],
+ alter:['Renovation agreement','Change order','Certificate of insurance','Lien waiver'],
+ repair:['Work order','Service agreement'],
+ maint:['Service agreement','Maintenance log'],
+ inspect:['Inspection agreement','Inspection report'],
+ design:['Design services agreement','Drawing transmittal'],
+ filing:['Filing services agreement','Filing record']};
+
+/* ============ ENGINE ============ */
+function baseSteps(stage,kinds){
+  const build=kinds.some(k=>['new','alter'].includes(k));
+  switch(stage){
+   case 'Request':return [['Log who asked and what they need'],['Visit the site and take photos']];
+   case 'Estimate':return [['Write the scope and the price'],['Send the estimate','','You send it; Foreman drafts it.']];
+   case 'Agreement':return [['Client signs the agreement','signature']];
+   case 'Permits and filings':return build?[['Check with the building department whether a permit is needed'],['Design professional prepares drawings if required'],['Licensed person files; record the filing','filing','Foreman lays out the facts. A person files.']]:[['Check whether this work needs a permit or a notice']];
+   case 'Closeout':return [['Walk the job and finish the punch list'],['Hand over photos, warranties and manuals'],['Client signs off','signature']];
+   case 'Invoice':return [['Draft the invoice'],['Record the payment','payment','Foreman records payment; it does not collect it.']];
+   case 'Renewal':return [['Set the next service or inspection date']];
+  }return [];
+}
+function procedureFor(t,kinds){
+  return STAGES.map(stage=>{
+    let steps;
+    if(stage==='Work') steps=[...t.work.map(w=>[w]),['Done under a license on file','license',t.cred]];
+    else if(stage==='Inspection') steps=[[t.inspect],['Record the result']];
+    else steps=baseSteps(stage,kinds);
+    return {stage,steps:steps.map(s=>({title:s[0],gate:s[1]||'',note:s[2]||''}))};
+  });
+}
+function buildWorkspace(a){
+  const trades=T.filter(t=>a.trades.includes(t.k));
+  const kinds=a.kinds.length?a.kinds:(a.who==='doer'?['repair','maint']:['maint']);
+  const inNYC=a.area==='New York City';
+  const procedures=trades.map(t=>({trade:t,stages:procedureFor(t,kinds)}));
+  const licenses=a.who==='client'?[]:[...new Set(trades.map(t=>t.cred))].map(c=>({name:c,basis:'General practice. Check what your city or state requires.'}));
+  if(a.who==='doer') licenses.unshift({name:'Business registration and insurance certificate',basis:'General practice.'});
+  const documents=[...new Set(kinds.flatMap(k=>DOCS[k]))];
+  const renewals=[];
+  trades.forEach(t=>t.renew.forEach(r=>renewals.push({name:r,trade:t.name,basis:t.cited&&inNYC?'cited':'schedule'})));
+  if(a.who!=='client') renewals.push({name:'License and insurance expirations',trade:'Team',basis:'schedule'});
+  const cited=inNYC?trades.filter(t=>t.cited).map(t=>CITED[t.cited]):[];
+  return {procedures,licenses,documents,renewals,cited,kinds};
+}
+
+/* ============ STATE ============ */
+const blank=()=>({who:'',firm:'',trades:[],kinds:[],structs:[],area:'New York City',size:'1 to 10',name:''});
+let S={screen:'start',step:0,a:blank(),off:{},ws:null,view:'today',mode:'business',job:null,stageSel:null,q:'',sheet:null,data:null};
+try{const saved=JSON.parse(localStorage.getItem('foreman-preview-o')||'null');if(saved&&saved.a&&saved.a.who){S.a=saved.a;S.off=saved.off||{};finish(true);}}catch(e){}
+function save(){try{localStorage.setItem('foreman-preview-o',JSON.stringify({a:S.a,off:S.off}))}catch(e){}}
+
+/* sample data, built from the answers and marked as sample */
+function sampleData(a,ws){
+  const places=[{id:1,addr:'214 Atlantic Ave',area:'Brooklyn',id1:'BIN 3001953'},{id:2,addr:'88 Greenwich St',area:'Manhattan',id1:'BIN 1000812'},{id:3,addr:'31-10 37th Ave',area:'Queens',id1:'BIN 4009127'}];
+  if(a.area!=='New York City') places.forEach((p,i)=>{p.area=a.area||'Your area';p.id1='Parcel '+(1042+i)});
+  const procs=ws.procedures.length?ws.procedures:[{trade:{name:'General work',cred:'Contractor license',k:'gen'},stages:procedureFor({work:['Do the work'],inspect:'Walkthrough',cred:'Contractor license'},ws.kinds)}];
+  const at=[4,3,1,7,5];
+  const jobs=procs.slice(0,5).map((p,i)=>{
+    const stages=JSON.parse(JSON.stringify(p.stages));
+    stages.forEach((st,si)=>st.steps.forEach(s=>{s.done=si<at[i%5];s.gateOk=s.done}));
+    return {id:i+1,no:'J-'+(1041+i),title:p.trade.name+', '+places[i%3].addr,trade:p.trade.name,place:places[i%3],client:['Atlantic Holdings LLC','Greenwich Partners','Mrs. Okafor','Sunrise Bakery','37th Ave Owners Corp'][i],stages,due:['Nov 20','Dec 2','Nov 16','Nov 30','Dec 12'][i]};
+  });
+  const people=a.who==='client'?[]:[{name:'Dana Ruiz',role:'Owner',cred:ws.licenses[1]?ws.licenses[1].name:'Contractor license',exp:'Jan 9, 2027',tone:'soon'},{name:'Marcus Lee',role:'Field lead',cred:ws.licenses[2]?ws.licenses[2].name:'Safety training card',exp:'Aug 2028',tone:'ok'},{name:'Priya Shah',role:'Office',cred:'No license needed',exp:'',tone:''}];
+  return {places,jobs,people};
+}
+function finish(silent){
+  const a=S.a; S.ws=buildWorkspace(a);
+  S.ws.procedures=S.ws.procedures.filter(p=>!S.off['p:'+p.trade.k]);
+  S.data=sampleData(a,S.ws); S.screen='app'; S.view='today'; S.mode=a.who==='client'?'client':'business'; if(!silent){save();}
+}
+const curStage=j=>{const i=j.stages.findIndex(s=>s.steps.some(x=>!x.done));return i<0?8:i};
+
+/* ============ VIEWS ============ */
+const h=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function topBar(){
+  const inApp=S.screen==='app';
+  return `<div class="top"><div class="top-in">
+   <button class="logo" data-act="home" aria-label="Foreman, start over"><i></i>Foreman</button>
+   ${inApp?`<div class="seg" role="group" aria-label="View as">${[['business','Business'],['client','Client'],['control','Management']].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join('')}</div>`:'<span class="sample">Clickable preview</span>'}
+  </div></div>`;
+}
+function start(){
+  return `<div class="wrap"><div class="setup stack" style="gap:22px;padding-top:6vh">
+   <h1>Tell Foreman what you do. It builds the rest.</h1>
+   <p class="muted" style="font-size:17px;max-width:56ch">Five quick questions. You get a workspace made for your trade: your procedures, your paperwork, your licenses and your renewals, ready to use.</p>
+   <div class="row"><button class="btn primary" data-act="begin">Set up my workspace</button><button class="btn" data-act="demo">Show me a finished one</button></div>
+   <div class="grid2" style="margin-top:10px">
+    <div class="card pad stack"><h3>${T.length} trades, one way of working</h3><p class="muted small">Every job moves through the same nine stages, from the first request to the next renewal.</p></div>
+    <div class="card pad stack"><h3>Rules you can trace</h3><p class="muted small">A legal deadline only appears with its source. Everything else is labeled general practice.</p></div>
+    <div class="card pad stack"><h3>People file, Foreman prepares</h3><p class="muted small">Foreman never files with an agency, sends email or takes payment. It drafts, tracks and records.</p></div>
+   </div></div></div>`;
+}
+const QS=['Which describes you?','What kind of business?','Which trades?','What do you take on?','Where, and how big is the team?'];
+function setup(){
+  const a=S.a,i=S.step; let body='';
+  if(i===0) body=`<div class="opts">${WHO.map(w=>`<button class="opt big" data-set="who" data-val="${w.k}" aria-pressed="${a.who===w.k}"><b>${w.t}</b><span>${w.d}</span></button>`).join('')}</div>`;
+  if(i===1) body=`<div class="opts">${FIRMS[a.who||'doer'].map(f=>`<button class="opt" data-set="firm" data-val="${h(f)}" aria-pressed="${a.firm===f}"><b>${f}</b></button>`).join('')}</div>`;
+  if(i===2){
+    const q=S.q.toLowerCase(); const shown=T.filter(t=>!q||(t.name+' '+t.subs.join(' ')+' '+t.group).toLowerCase().includes(q));
+    const groups=[...new Set(shown.map(t=>t.group))];
+    body=`<input class="search" id="trade-search" placeholder="Search ${T.length} trades" value="${h(S.q)}" aria-label="Search trades">
+     <p class="small muted">${a.trades.length} picked. Pick as many as you do.</p>
+     ${groups.map(g=>`<div class="group-h">${g}</div><div class="opts">${shown.filter(t=>t.group===g).map(t=>`<button class="opt" data-toggle="trades" data-val="${t.k}" aria-pressed="${a.trades.includes(t.k)}"><b>${t.name}</b><span>${t.subs.slice(0,3).join(', ')||'&nbsp;'}</span></button>`).join('')}</div>`).join('')||'<p class="muted">No trade matches. Try another word.</p>'}`;
+  }
+  if(i===3) body=`<div class="group-h">Kind of work</div><div class="opts">${WORK.map(([k,l])=>`<button class="opt" data-toggle="kinds" data-val="${k}" aria-pressed="${a.kinds.includes(k)}"><b>${l}</b></button>`).join('')}</div>
+     <div class="group-h">On what</div><div class="opts">${STRUCT.map(s=>`<button class="opt" data-toggle="structs" data-val="${s}" aria-pressed="${a.structs.includes(s)}"><b>${s}</b></button>`).join('')}</div>`;
+  if(i===4) body=`<div class="grid2">
+     <label class="field"><span class="small muted">Name of your business</span><input id="f-name" value="${h(a.name)}" placeholder="Ruiz Plumbing and Heating"></label>
+     <label class="field"><span class="small muted">Where you work</span><select id="f-area">${['New York City','Elsewhere in New York State','Elsewhere in the United States','Outside the United States'].map(o=>`<option ${a.area===o?'selected':''}>${o}</option>`).join('')}</select></label>
+     <label class="field"><span class="small muted">People on the team</span><select id="f-size">${['Just me','1 to 10','11 to 50','More than 50'].map(o=>`<option ${a.size===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+     <p class="small muted">Outside New York City, Foreman gives you general-practice procedures and your own schedules. Cited legal deadlines are added city by city.</p>`;
+  const q3=a.who==='owner'?'What needs looking after in your buildings?':a.who==='client'?'What do you need done?':QS[2];
+  const title=i===2?q3:i===1&&a.who==='client'?'Which are you?':QS[i];
+  const can=[a.who,a.firm,a.trades.length||a.who!=='doer',true,true][i];
+  return `<div class="wrap"><div class="setup stack" style="gap:18px">
+   <div class="progress" aria-label="Step ${i+1} of 5">${[0,1,2,3,4].map(n=>`<span class="${n<=i?'on':''}"></span>`).join('')}</div>
+   <h1 style="font-size:clamp(24px,4vw,34px)">${title}</h1>
+   ${body}
+   <div class="footbar"><button class="btn" data-act="back">${i===0?'Cancel':'Back'}</button><button class="btn primary" data-act="next" ${can?'':'disabled'}>${i===4?'See my workspace':'Next'}</button></div>
+  </div></div>`;
+}
+function review(){
+  const ws=buildWorkspace(S.a), a=S.a;
+  const sw=(key,label,sub,tag)=>`<li><div class="grow"><div class="t">${label}</div>${sub?`<div class="small muted">${sub}</div>`:''}</div>${tag||''}<label class="row small"><input type="checkbox" data-off="${key}" ${S.off[key]?'':'checked'}> Use</label></li>`;
+  return `<div class="wrap"><div class="setup stack" style="gap:18px;max-width:820px">
+   <h1 style="font-size:clamp(24px,4vw,34px)">Here is your workspace${a.name?', '+h(a.name):''}.</h1>
+   <p class="muted">Built from your answers: ${h(a.firm)}${a.trades.length?', '+a.trades.length+' '+(a.trades.length===1?'trade':'trades'):''}, ${h(a.area)}. Switch off anything that does not fit. You can change all of it later.</p>
+   ${ws.procedures.length?`<div class="card"><div class="pad"><h3>Procedures</h3><p class="small muted">One per trade, each with the same nine stages.</p></div><ul class="list">${ws.procedures.map(p=>sw('p:'+p.trade.k,p.trade.name,p.stages.reduce((n,s)=>n+s.steps.length,0)+' steps. Work stage: '+p.trade.work.join(', ')+'.',p.trade.cited&&a.area==='New York City'?'<span class="chip mark">Cited rules</span>':'<span class="chip">General practice</span>')).join('')}</ul></div>`:''}
+   ${ws.cited.length?`<div class="card pad stack"><h3>Legal deadlines Foreman will track</h3>${ws.cited.map(c=>`<div><div class="t" style="font-weight:600">${c.name}</div><ul class="small" style="margin:4px 0 4px 18px;padding:0">${c.facts.map(f=>`<li>${f}</li>`).join('')}</ul><div class="small muted">Source: ${c.source}. Checked ${c.checked}. Draft, requires licensed professional review.</div></div>`).join('')}</div>`:''}
+   ${ws.licenses.length?`<div class="card"><div class="pad"><h3>Licenses to put on file</h3></div><ul class="list">${ws.licenses.map(l=>`<li><div class="grow"><div class="t">${l.name}</div><div class="small muted">${l.basis}</div></div></li>`).join('')}</ul></div>`:''}
+   <div class="grid2">
+    <div class="card pad stack"><h3>Paperwork you will use</h3><div class="row">${ws.documents.map(d=>`<span class="chip">${d}</span>`).join('')}</div></div>
+    <div class="card pad stack"><h3>Renewals to track</h3><ul class="small" style="margin:0 0 0 18px;padding:0">${ws.renewals.map(r=>`<li>${r.name} <span class="muted">(${r.basis==='cited'?'cited rule':'your schedule'})</span></li>`).join('')||'<li class="muted">None yet.</li>'}</ul></div>
+   </div>
+   <div class="footbar"><button class="btn" data-act="back">Back</button><button class="btn primary" data-act="build">Looks right, build it</button></div>
+  </div></div>`;
+}
+function tabs(){
+  const t=[['today','Today'],['work','Work'],['places','Places'],['people','People'],['paperwork','Paperwork'],['more','Settings']];
+  return `<nav class="tabs" aria-label="Areas">${t.map(([k,l])=>`<button data-view="${k}" aria-current="${S.view===k||(k==='work'&&S.view==='job')?'page':'false'}">${l}</button>`).join('')}</nav>`;
+}
+function needs(){
+  const out=[]; const a=S.a, d=S.data;
+  d.jobs.forEach(j=>{const si=curStage(j);const st=j.stages[si].steps.find(s=>!s.done);if(st)out.push({tone:j.id===3?'late':j.id%2?'soon':'',when:j.id===3?'Late':'Due '+j.due,title:st.title,sub:j.title+', '+STAGES[si],job:j.id});});
+  if(d.people[0]) out.push({tone:'soon',when:'Expires '+d.people[0].exp,title:d.people[0].cred+' needs renewing',sub:d.people[0].name,view:'people'});
+  S.ws.renewals.slice(0,2).forEach((r,i)=>out.push({tone:i?'':'soon',when:i?'Dec 31':'Nov 28',title:r.name,sub:d.places[i].addr+(r.basis==='cited'?'. Cited rule':'. Your schedule'),view:'places'}));
+  return out.sort((x,y)=>(x.tone==='late'?0:x.tone==='soon'?1:2)-(y.tone==='late'?0:y.tone==='soon'?1:2));
+}
+function today(){
+  const n=needs(), late=n.filter(x=>x.tone==='late').length;
+  return `<div class="stack">
+   <div class="row between"><div><h1 style="font-size:clamp(24px,4vw,34px)">What needs you next</h1><p class="muted">${h(S.a.name||S.a.firm)}. ${n.length} things, ${late} late.</p></div><span class="sample">Sample data</span></div>
+   <div class="card"><ul class="list">${n.map(x=>`<li><button class="rowbtn" ${x.job?`data-job="${x.job}"`:`data-view="${x.view}"`}><div class="t">${h(x.title)}</div><div class="small muted">${h(x.sub)}</div></button><span class="chip ${x.tone}">${x.when}</span></li>`).join('')}</ul></div>
+   <div class="row"><button class="btn primary" data-sheet="newjob">Start a job</button><button class="btn" data-act="rerun">Add a trade</button></div>
+  </div>`;
+}
+function work(){
+  return `<div class="stack"><div class="row between"><h2>Work</h2><button class="btn primary sm" data-sheet="newjob">Start a job</button></div>
+  <div class="card"><ul class="list">${S.data.jobs.map(j=>{const si=curStage(j);return `<li><button class="rowbtn" data-job="${j.id}"><div class="t">${h(j.title)}</div><div class="small muted">${j.no}, ${h(j.client)}</div>
+   <div class="board" style="margin-top:8px" aria-hidden="true">${STAGES.map((s,i)=>`<button tabindex="-1" class="${i<si?'done':i===si?'now':''}">${i===si?s:'&nbsp;'}</button>`).join('')}</div></button></li>`}).join('')}</ul></div></div>`;
+}
+const GATE={signature:['Signature','Record signature'],filing:['Filing','Record that it was filed'],license:['License','Choose the license'],payment:['Payment','Record payment']};
+function job(){
+  const j=S.data.jobs.find(x=>x.id===S.job), si=curStage(j), sel=S.stageSel??si, st=j.stages[sel];
+  const total=j.stages.reduce((n,s)=>n+s.steps.length,0), done=j.stages.reduce((n,s)=>n+s.steps.filter(x=>x.done).length,0);
+  return `<div class="stack">
+   <button class="link" data-view="work" style="align-self:flex-start">Back to work</button>
+   <div class="row between"><div><h1 style="font-size:clamp(22px,4vw,30px)">${h(j.title)}</h1><p class="muted">${j.no}, ${h(j.client)}. ${done} of ${total} steps done.</p></div>
+    <div class="plate"><b>${j.place.addr}</b><span>${j.place.area}, ${j.place.id1}</span></div></div>
+   <div class="board" role="group" aria-label="Stages">${STAGES.map((s,i)=>`<button data-stage="${i}" aria-pressed="${i===sel}" class="${i<si?'done':i===si?'now':''}">${s}</button>`).join('')}</div>
+   <div class="card"><div class="pad"><h3>${st.stage}</h3></div>
+    ${st.steps.map((s,k)=>{const g=GATE[s.gate];const locked=sel>si;return `<div class="step"><span class="tick ${s.done?'done':''}">${s.done?'✓':k+1}</span><div class="grow" style="min-width:0;flex:1">
+      <div class="t" style="font-weight:600">${h(s.title)}</div>
+      ${s.note?`<div class="small muted">${h(s.note)}</div>`:''}
+      ${g&&!s.done?`<div class="row" style="margin-top:8px"><span class="chip ${s.gateOk?'ok':''}">${s.gateOk?g[0]+' on record':g[0]+' needed first'}</span>${s.gateOk?'':`<button class="btn sm" data-gate="${sel}:${k}" ${locked?'disabled':''}>${g[1]}</button>`}</div>`:''}
+      ${s.done?'':`<div style="margin-top:8px"><button class="btn sm primary" data-done="${sel}:${k}" ${(g&&!s.gateOk)||locked?'disabled':''}>Mark done</button></div>`}
+     </div></div>`}).join('')}
+    ${sel>si?'<div class="pad small muted">Finish the earlier stages first.</div>':''}
+   </div>
+   <p class="small muted">Steps that need a license, a signature, a filing or a payment stay open until that is on record.</p>
+  </div>`;
+}
+function places(){
+  const r=S.ws.renewals;
+  return `<div class="stack"><div class="row between"><h2>Places</h2><span class="sample">Sample data</span></div>
+  <div class="grid2">${S.data.places.map((p,i)=>`<div class="card pad stack"><div class="plate" style="align-self:flex-start"><b>${p.addr}</b><span>${p.area}, ${p.id1}</span></div>
+   <ul class="list" style="margin:0 -16px -16px">${(r.length?r:[{name:'Nothing tracked yet',basis:''}]).slice(i,i+3).map((x,n)=>`<li><div class="grow"><div class="t">${x.name}</div><div class="small muted">${x.basis==='cited'?'Cited rule. Draft, requires licensed professional review.':x.basis?'Your schedule':''}</div></div>${x.basis?`<span class="chip ${n?'ok':'soon'}">${n?'Mar 2027':'Dec 31'}</span>`:''}</li>`).join('')}</ul></div>`).join('')}</div>
+  <p class="small muted">In the real site, typing a New York City address fills in the building's city ID numbers from public data.</p></div>`;
+}
+function people(){
+  return `<div class="stack"><div class="row between"><h2>People</h2><span class="sample">Sample data</span></div>
+  <div class="card"><div class="pad"><h3>Team and licenses</h3></div><ul class="list">${S.data.people.map(p=>`<li><div class="grow"><div class="t">${p.name} <span class="muted" style="font-weight:400">${p.role}</span></div><div class="small muted">${p.cred}</div></div>${p.exp?`<span class="chip ${p.tone}">Expires ${p.exp}</span>`:''}</li>`).join('')||'<li class="muted">No team for this account type.</li>'}</ul></div>
+  <div class="card"><div class="pad"><h3>Clients</h3></div><ul class="list">${S.data.jobs.map(j=>`<li><div class="grow"><div class="t">${h(j.client)}</div><div class="small muted">${j.no}</div></div><button class="btn sm" data-act="clientview" data-id="${j.id}">See what they see</button></li>`).join('')}</ul></div></div>`;
+}
+function paperwork(){
+  const j=S.data.jobs;
+  const rows=[['Agreement',j[0],'Signed Nov 3','ok'],['Estimate',j[2]||j[0],'Draft',''],['Filing record',j[1]||j[0],'Waiting on the license holder','soon'],['Invoice',j[3]||j[0],'Draft, not sent',''],['Renewal notice',j[0],'Draft for you to send','']];
+  return `<div class="stack"><div class="row between"><h2>Paperwork</h2><span class="sample">Sample data</span></div>
+  <div class="card"><ul class="list">${rows.map(r=>`<li><button class="rowbtn" data-job="${r[1].id}"><div class="t">${r[0]}</div><div class="small muted">${h(r[1].title)}</div></button><span class="chip ${r[3]}">${r[2]}</span></li>`).join('')}</ul></div>
+  <div class="card pad stack"><h3>Your templates</h3><div class="row">${S.ws.documents.map(d=>`<span class="chip">${d}</span>`).join('')}</div><p class="small muted">Each one stays a draft until a person signs it, files it or records the payment.</p></div></div>`;
+}
+function more(){
+  return `<div class="stack"><h2>Settings</h2>
+  <div class="card"><div class="pad"><h3>Procedures</h3><p class="small muted">Reword steps or add your own. Steps with a check stay in.</p></div><ul class="list">${S.ws.procedures.map(p=>`<li><div class="grow"><div class="t">${p.trade.name}</div><div class="small muted">${p.stages.map(s=>s.steps.length).reduce((a,b)=>a+b,0)} steps across nine stages</div></div><span class="chip">${p.trade.cited&&S.a.area==='New York City'?'Cited rules':'General practice'}</span></li>`).join('')||'<li class="muted">No procedures.</li>'}</ul></div>
+  <div class="card"><div class="pad"><h3>Connections</h3></div><ul class="list">
+   ${[['Claude and ChatGPT','Ask your assistant what is due, start a job or add a note.','Comes with the real site'],['Google and Microsoft sign-in','One account on the website and the phone.','Not switched on yet'],['Calendar','Due dates in Google, Outlook or Apple Calendar through a private link.','Ready in the real site'],['QuickBooks','Download invoices in the layout QuickBooks imports.','Export only, not connected'],['City agencies','Foreman opens the agency page and lays out the facts. A person files.','Never automated']].map(c=>`<li><div class="grow"><div class="t">${c[0]}</div><div class="small muted">${c[1]}</div></div><span class="chip">${c[2]}</span></li>`).join('')}</ul></div>
+  <div class="row"><button class="btn" data-act="rerun">Run setup again</button><button class="btn" data-act="reset">Start over</button></div></div>`;
+}
+function client(){
+  const j=S.data.jobs.find(x=>x.id===(S.clientJob||1))||S.data.jobs[0], si=curStage(j);
+  return `<div class="stack" style="max-width:720px;margin:0 auto">
+   <p class="small muted">This is the private page a client opens from a link. No account needed.</p>
+   <h1 style="font-size:clamp(22px,4vw,30px)">${h(j.title)}</h1><p class="muted">From ${h(S.a.name||'your contractor')}. For ${h(j.client)}.</p>
+   <div class="board" aria-label="Progress">${STAGES.map((s,i)=>`<button tabindex="-1" class="${i<si?'done':i===si?'now':''}">${s}</button>`).join('')}</div>
+   <div class="card pad stack"><h3>Now: ${STAGES[si]}</h3><p class="muted">${h((j.stages[si].steps.find(s=>!s.done)||{title:'All steps done'}).title)}</p></div>
+   <div class="card pad stack"><h3>Agreement</h3><p class="small muted">Read it, type your name, and sign on screen.</p>
+    ${S.signed?`<p class="chip ok" style="align-self:flex-start">Signed by ${h(S.signed)}</p>`:`<div class="row"><input id="sign-name" placeholder="Type your full name" aria-label="Your full name" style="flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)"><button class="btn primary" data-act="sign">Sign agreement</button></div>`}</div>
+   <div class="card pad stack"><h3>Invoice</h3><p class="muted">$1,850.00, due in 30 days. <span class="chip">Not paid</span></p><p class="small muted">Pay your contractor directly. They record it here.</p></div>
+   <div class="card pad stack"><h3>Need something else?</h3><label class="field"><span class="small muted">Tell them what you need</span><textarea id="req" rows="2" placeholder="The boiler is making a knocking sound"></textarea></label>
+    ${S.requested?'<p class="chip ok" style="align-self:flex-start">Request added to their Today list</p>':'<button class="btn" data-act="request" style="align-self:flex-start">Send request</button>'}</div>
+  </div>`;
+}
+function control(){
+  const acct=[['Ruiz Plumbing and Heating','Firm','Plumbing, Gas piping',12,4],['Greenwich Partners','Owner','6 buildings',3,9],['Brightline Electric','Firm','Electrical, Low voltage',8,6],['37th Ave Owners Corp','Owner','1 building',2,1]];
+  const groups=[...new Set(T.map(t=>t.group))];
+  return `<div class="stack"><div class="row between"><div><h2>Management</h2><p class="muted">Your control panel. Counts only; looking inside an account needs its owner's permission.</p></div><span class="sample">Sample data</span></div>
+   <div class="grid2">${[[acct.length,'Accounts'],[T.length,'Trades in the catalog'],[Object.keys(CITED).length,'Cited rule sets'],[2,'Sources to re-check']].map(c=>`<div class="card pad"><div class="count">${c[0]}</div><div class="muted small">${c[1]}</div></div>`).join('')}</div>
+   <div class="card"><div class="pad"><h3>Accounts</h3></div><div class="scroll"><table><tr><th>Account</th><th>Kind</th><th>Set up for</th><th>People</th><th>Open jobs</th></tr>${acct.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td><td>${a[4]}</td></tr>`).join('')}</table></div></div>
+   <div class="card"><div class="pad"><h3>Rules to re-check</h3><p class="small muted">A cited rule comes up here when its source has not been checked for 90 days.</p></div><ul class="list">${Object.values(CITED).slice(0,2).map(c=>`<li><div class="grow"><div class="t">${c.name}</div><div class="small muted">${c.source}. Last checked ${c.checked}.</div></div><span class="chip soon">Check due</span></li>`).join('')}</ul></div>
+   <div class="card pad stack"><h3>Catalog</h3><p class="small muted">Adding a trade here gives every new account a procedure for it. No new screens.</p>${groups.map(g=>`<div><div class="group-h">${g}</div><div class="row" style="margin-top:6px">${T.filter(t=>t.group===g).map(t=>`<span class="chip ${t.cited?'mark':''}">${t.name}</span>`).join('')}</div></div>`).join('')}</div></div>`;
+}
+function sheet(){
+  if(!S.sheet) return '';
+  let b='';
+  if(S.sheet==='newjob') b=`<h2>Start a job</h2><p class="muted small">Pick the procedure. Its steps are copied in.</p><div class="opts" style="margin-top:12px">${S.ws.procedures.map(p=>`<button class="opt" data-newjob="${p.trade.k}"><b>${p.trade.name}</b></button>`).join('')||'<p class="muted">Add a trade first.</p>'}</div>`;
+  if(S.sheet==='camera') b=`<h2>Take photos</h2><p class="muted small">Every photo is filed to a job or a place, with the time. With no signal, photos wait on the phone and upload later.</p><div class="opts" style="margin-top:12px">${S.data.jobs.slice(0,4).map(j=>`<button class="opt" data-act="close"><b>${j.no}</b><span>${h(j.title)}</span></button>`).join('')}</div><p class="small muted" style="margin-top:10px">The camera opens in the real app. This preview cannot use it.</p>`;
+  return `<div class="sheet" data-act="close"><div role="dialog" aria-modal="true">${b}<div style="margin-top:14px"><button class="btn" data-act="close">Close</button></div></div></div>`;
+}
+function render(){
+  let body='';
+  if(S.screen==='start') body=start();
+  else if(S.screen==='setup') body=S.step<5?setup():review();
+  else{
+    const inner=S.mode==='client'?client():S.mode==='control'?control():({today,work,job,places,people,paperwork,more}[S.view]||today)();
+    body=`<div class="wrap">${S.mode==='business'?tabs()+'<div style="height:16px"></div>':''}${inner}</div>${S.mode==='business'?`<button class="fab" data-sheet="camera" aria-label="Take photos"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>`:''}${sheet()}`;
+  }
+  const keep=document.activeElement&&document.activeElement.id;
+  document.getElementById('app').innerHTML=topBar()+body;
+  if(keep){const el=document.getElementById(keep);if(el){el.focus();if(el.setSelectionRange&&el.type==='text'||el.type==='search'){const n=el.value.length;try{el.setSelectionRange(n,n)}catch(e){}}}}
+}
+
+/* ============ EVENTS ============ */
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='trade-search'){S.q=t.value;render();}
+  if(t.id==='f-name')S.a.name=t.value;
+  if(t.id==='f-area')S.a.area=t.value;
+  if(t.id==='f-size')S.a.size=t.value;
+  if(t.dataset.off!==undefined){S.off[t.dataset.off]=!t.checked;}
+});
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act],[data-set],[data-toggle],[data-view],[data-mode],[data-job],[data-stage],[data-done],[data-gate],[data-sheet],[data-newjob]');
+  if(!el) return; if(el.classList.contains('sheet')&&e.target!==el) return; const d=el.dataset, a=S.a;
+  if(d.set){a[d.set]=d.val; if(d.set==='who'){a.firm='';} }
+  else if(d.toggle){const arr=a[d.toggle];const i=arr.indexOf(d.val);i<0?arr.push(d.val):arr.splice(i,1);}
+  else if(d.view){S.view=d.view;S.stageSel=null;window.scrollTo(0,0);}
+  else if(d.mode){S.mode=d.mode;S.view='today';}
+  else if(d.job){S.job=+d.job;S.view='job';S.mode='business';S.stageSel=null;window.scrollTo(0,0);}
+  else if(d.stage){S.stageSel=+d.stage;}
+  else if(d.gate){const [s,k]=d.gate.split(':');S.data.jobs.find(x=>x.id===S.job).stages[s].steps[k].gateOk=true;}
+  else if(d.done){const [s,k]=d.done.split(':');const j=S.data.jobs.find(x=>x.id===S.job);j.stages[s].steps[k].done=true;if(j.stages[s].steps.every(x=>x.done))S.stageSel=null;}
+  else if(d.sheet){S.sheet=d.sheet;}
+  else if(d.newjob){const p=S.ws.procedures.find(x=>x.trade.k===d.newjob);const id=S.data.jobs.length+1;const stages=JSON.parse(JSON.stringify(p.stages));S.data.jobs.unshift({id,no:'J-'+(1040+id),title:p.trade.name+', new job',trade:p.trade.name,place:S.data.places[0],client:'New client',stages,due:'Dec 15'});S.sheet=null;S.job=id;S.view='job';}
+  else if(d.act==='begin'){S.screen='setup';S.step=0;}
+  else if(d.act==='demo'){S.a={who:'doer',firm:'Trade contractor',trades:['plumbing','gas','boilers','backflow'],kinds:['repair','maint','inspect'],structs:['Apartment buildings'],area:'New York City',size:'1 to 10',name:'Ruiz Plumbing and Heating'};S.off={};finish();}
+  else if(d.act==='next'){S.step++;S.q='';window.scrollTo(0,0);}
+  else if(d.act==='back'){if(S.step===0){S.screen=S.ws?'app':'start';}else S.step--;}
+  else if(d.act==='build'){finish();}
+  else if(d.act==='rerun'){S.screen='setup';S.step=2;}
+  else if(d.act==='reset'){S.a=blank();S.off={};S.ws=null;S.screen='start';try{localStorage.removeItem('foreman-preview-o')}catch(e){}}
+  else if(d.act==='home'){if(S.ws){S.screen='app';S.mode=S.a.who==='client'?'client':'business';S.view='today';}else S.screen='start';}
+  else if(d.act==='clientview'){S.clientJob=+d.id;S.mode='client';window.scrollTo(0,0);}
+  else if(d.act==='sign'){const v=(document.getElementById('sign-name').value||'').trim();if(!v){document.getElementById('sign-name').focus();return;}S.signed=v;}
+  else if(d.act==='request'){S.requested=true;}
+  else if(d.act==='close'){S.sheet=null;}
+  render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render();}});
+render();
+</script>
+
+</body>
+</html>
